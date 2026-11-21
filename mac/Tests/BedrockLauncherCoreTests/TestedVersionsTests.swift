@@ -47,7 +47,7 @@ import Testing
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("tested-versions.json")
         let tested = try TestedVersions.decode(Data(contentsOf: file))
-        #expect(tested.newest == .init(name: "1.26.62.1", versionCode: 972606201))
+        #expect(tested.newest == .init(name: "1.26.66.1", versionCode: 972606601))
     }
 
     @Test func untestedEntryIsListedButNotNewest() throws {
