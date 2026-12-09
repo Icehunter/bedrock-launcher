@@ -63,7 +63,9 @@ public enum ReleaseArchive {
         if shouldStop() { throw CancellationError() }
         let partial = file.appendingPathExtension("partial")
         try? fm.removeItem(at: partial)
-        guard try VersionInstaller.run("/usr/bin/ditto", ["-c", "-k", stage.path, partial.path]).status == 0 else {
+        // --norsrc --noextattr keeps macOS metadata xattrs from landing in the
+        // archive as ._ junk entries.
+        guard try VersionInstaller.run("/usr/bin/ditto", ["-c", "-k", "--norsrc", "--noextattr", stage.path, partial.path]).status == 0 else {
             try? fm.removeItem(at: partial)
             throw Error.zipFailed
         }

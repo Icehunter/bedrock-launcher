@@ -74,6 +74,7 @@ public enum VersionInstaller {
         }
         let manifest = try AndroidManifest.read(file: stage.appendingPathComponent("AndroidManifest.xml"))
         guard isUsableName(manifest.versionName) else { throw Error.badName(manifest.versionName) }
+        try VersionPatches.apply(into: stage, versionName: manifest.versionName)
         let target = versionsFolder.appendingPathComponent(manifest.versionName, isDirectory: true)
         guard !fm.fileExists(atPath: target.path) else { throw Error.alreadyInstalled(manifest.versionName) }
         if shouldStop() { throw CancellationError() }
