@@ -9,6 +9,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+source "$ROOT/scripts/lib-prebuilt.sh"
 SRC="$ROOT/deps/mcpelauncher-manifest"
 BUILD="$ROOT/out/build-client"
 OUT="$ROOT/out/client"
@@ -19,6 +20,7 @@ OPENSSL="$ROOT/.cache/openssl-$OPENSSL_VERSION-macos-$MACOS_MIN"
 
 build_openssl() {
   [ -f "$OPENSSL/lib/libcrypto.a" ] && [ -f "$OPENSSL/lib/libssl.a" ] && return
+  if fetch_prebuilt "$(basename "$OPENSSL")"; then return; fi
   local tarball="$ROOT/.cache/openssl-$OPENSSL_VERSION.tar.gz"
   local src="$ROOT/.cache/openssl-$OPENSSL_VERSION-src"
   mkdir -p "$ROOT/.cache"

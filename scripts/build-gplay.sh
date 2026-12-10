@@ -7,6 +7,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+source "$ROOT/scripts/lib-prebuilt.sh"
 BUILD="$ROOT/out/build-gplay"
 OUT="$ROOT/out/gplay"
 MACOS_MIN="$(cat "$ROOT/scripts/macos-min-version")"
@@ -23,6 +24,7 @@ fi
 
 build_protobuf() {
   [ -f "$PROTOBUF/lib/libprotobuf.a" ] && [ -x "$PROTOBUF/bin/protoc" ] && return
+  if fetch_prebuilt "$(basename "$PROTOBUF")"; then return; fi
   local tarball="$ROOT/.cache/protobuf-cpp-$PROTOBUF_VERSION.tar.gz"
   local src="$ROOT/.cache/protobuf-$PROTOBUF_VERSION-src"
   mkdir -p "$ROOT/.cache"
