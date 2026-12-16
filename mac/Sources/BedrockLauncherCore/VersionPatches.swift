@@ -34,6 +34,7 @@ enum VersionPatches {
     static func patches(for versionName: String) -> [Patch] {
         switch versionName {
         case "1.26.70.3": return table126703
+        case "1.26.71.1": return table126711
         default: return []
         }
     }
@@ -82,6 +83,22 @@ enum VersionPatches {
         Patch(name: "minecraftpe telemetry descriptor", relativePath: "lib/arm64-v8a/libminecraftpe.so",
               offset: 0x140E8A50,
               expected: "0000000000000000875aef7cbe5aa29911894710ea8e3fced7c3ff5f03cfc675592bcfab74c79b22b2256f83cfb66df94f1c5961b8ae7b4e7e785ecd3d8d484dfee098e38f89356ffc2a778a817a51bd20fbf1b5355ae9618c474897d7499f57",
+              replacement: "000000000000000004000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"),
+    ]
+
+    // Same two repairs as 1.26.70.3. This build moves the libpairipcore entry
+    // points but keeps their prologues byte for byte, and ships the same
+    // corrupted ClientInstance telemetry descriptor at a new offset.
+    private static let table126711: [Patch] = [
+        Patch(name: "pairipcore ExecuteProgram stub", relativePath: "lib/arm64-v8a/libpairipcore.so",
+              offset: 0x69EA8, expected: "ffc302d1", replacement: "c0035fd6"),
+        Patch(name: "pairipcore JNI_OnLoad stub", relativePath: "lib/arm64-v8a/libpairipcore.so",
+              offset: 0x88400, expected: "ffc303d1fd7b09a9fc6f0aa9", replacement: "c00080522000a072c0035fd6"),
+        Patch(name: "pairipcore JNI_OnUnload stub", relativePath: "lib/arm64-v8a/libpairipcore.so",
+              offset: 0x880C8, expected: "fe57bea9", replacement: "c0035fd6"),
+        Patch(name: "minecraftpe telemetry descriptor", relativePath: "lib/arm64-v8a/libminecraftpe.so",
+              offset: 0x1410FC10,
+              expected: "0000000000000000feb95c9c5d13636eb8949a013013bf0d55362494ef03769e4a44315c366eac1f8e1cfa87968475b6ef0b0f6742272d29c55cc9e3832e24712f1fa9f89f972f8a76e1ea141cfc7edf4f06503d8201f8780ed0b49102c03035",
               replacement: "000000000000000004000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"),
     ]
 }
