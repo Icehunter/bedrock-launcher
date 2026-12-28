@@ -32,14 +32,28 @@ jobs:
           git submodule update --init --recursive deps/mcpelauncher-manifest deps/mcpelauncher-updates
           git submodule update --init --depth 1 deps/Google-Play-API
 
+      - name: Check pinned dependencies
+        run: |
+          git submodule status > "$RUNNER_TEMP/pins"
+          git submodule status --recursive deps/mcpelauncher-manifest deps/mcpelauncher-updates >> "$RUNNER_TEMP/pins"
+          if grep -E '^[-+U]' "$RUNNER_TEMP/pins"; then
+            echo "::error::Missing or mismatched dependency checkout"
+            exit 1
+          fi
+
+      - name: Swift tests
+        run: swift test --package-path mac
+
       - name: Tools
         run: |
           brew install cmake ninja ccache
           # CMake reads these, so every C and C++ build goes through ccache.
-          echo "CMAKE_C_COMPILER_LAUNCHER=ccache" >>"$GITHUB_ENV"
-          echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache" >>"$GITHUB_ENV"
-          echo "CCACHE_DIR=$HOME/.ccache" >>"$GITHUB_ENV"
-          echo "CCACHE_MAXSIZE=2G" >>"$GITHUB_ENV"
+          {
+            echo "CMAKE_C_COMPILER_LAUNCHER=ccache"
+            echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache"
+            echo "CCACHE_DIR=$HOME/.ccache"
+            echo "CCACHE_MAXSIZE=2G"
+          } >>"$GITHUB_ENV"
 
       - name: Android NDK
         run: |
@@ -49,34 +63,36 @@ jobs:
       - name: Submodule commits
         id: commits
         run: |
-          echo "angle=$(git -C deps/angle rev-parse HEAD)" >>"$GITHUB_OUTPUT"
-          echo "moltenvk=$(git -C deps/MoltenVK rev-parse HEAD)" >>"$GITHUB_OUTPUT"
-          echo "updates=$(git -C deps/mcpelauncher-updates rev-parse HEAD)" >>"$GITHUB_OUTPUT"
-          echo "macos=$(cat scripts/macos-min-version)" >>"$GITHUB_OUTPUT"
+          {
+            echo "angle=$(git -C deps/angle rev-parse HEAD)"
+            echo "moltenvk=$(git -C deps/MoltenVK rev-parse HEAD)"
+            echo "updates=$(git -C deps/mcpelauncher-updates rev-parse HEAD)"
+            echo "macos=$(cat scripts/macos-min-version)"
+          } >>"$GITHUB_OUTPUT"
 
       - name: Cache ANGLE
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: out/angle
-          key: angle-${{ steps.commits.outputs.angle }}-macos-${{ steps.commits.outputs.macos }}
+          key: angle-${{ steps.commits.outputs.angle }}-macos-${{ steps.commits.outputs.macos }}-${{ hashFiles('scripts/build-angle.sh', 'scripts/angle-args.gn') }}
 
       - name: Cache MoltenVK
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: out/moltenvk
-          key: moltenvk-${{ steps.commits.outputs.moltenvk }}-macos-${{ steps.commits.outputs.macos }}
+          key: moltenvk-${{ steps.commits.outputs.moltenvk }}-macos-${{ steps.commits.outputs.macos }}-${{ hashFiles('scripts/build-moltenvk.sh') }}
 
       - name: Cache updates mod
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: out/mod
-          key: mod-${{ steps.commits.outputs.updates }}-ndk-30.0.16248370
+          key: mod-${{ steps.commits.outputs.updates }}-ndk-30.0.16248370-${{ hashFiles('scripts/build-mod.sh') }}
 
       - name: Cache OpenSSL
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/openssl-3.5.9-macos-${{ steps.commits.outputs.macos }}
-          key: openssl-3.5.9-macos-${{ steps.commits.outputs.macos }}
+          key: openssl-3.5.9-macos-${{ steps.commits.outputs.macos }}-${{ hashFiles('scripts/build-client.sh', 'scripts/lib-prebuilt.sh') }}
 
       # Saved after every run under a new key; the newest one is restored.
       - name: Cache compiled objects
@@ -90,7 +106,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/protobuf-21.12-macos-${{ steps.commits.outputs.macos }}
-          key: protobuf-21.12-macos-${{ steps.commits.outputs.macos }}
+          key: protobuf-21.12-macos-${{ steps.commits.outputs.macos }}-${{ hashFiles('scripts/build-gplay.sh', 'scripts/lib-prebuilt.sh') }}
 
       - name: Free disk before building
         run: df -h /
@@ -169,7 +185,11 @@ jobs:
           security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$CERT_PASSWORD" -T /usr/bin/codesign
           security add-certificates -k "$KEYCHAIN" "$RUNNER_TEMP/DeveloperIDG2CA.cer"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" >/dev/null
-          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          keychains=("$KEYCHAIN")
+          while IFS= read -r path; do
+            keychains+=("$path")
+          done < <(security list-keychains -d user | sed -E 's/^[[:space:]]*"//; s/"$//')
+          security list-keychains -d user -s "${keychains[@]}"
           rm -f "$RUNNER_TEMP/cert.p12"
           IDENTITY="$(security find-identity -v -p codesigning "$KEYCHAIN" | awk -F'"' '/Developer ID Application/{print $2; exit}')"
           test -n "$IDENTITY"

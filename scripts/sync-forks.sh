@@ -23,6 +23,7 @@ FIX_BRANCH="bedrock-macos"
 
 # repo name, upstream owner/repo, fix branch
 FORKS=(
+  "libjnivm ChristopherHX/libjnivm bedrock-macos"
   "libc-shim minecraft-linux/libc-shim bedrock-macos"
   "minecraft-imported-symbols minecraft-linux/minecraft-imported-symbols bedrock-macos"
   "mcpelauncher-core minecraft-linux/mcpelauncher-core bedrock-macos"
@@ -35,7 +36,7 @@ FORKS=(
 # Manifest submodules that come from the forks above. Every other relative
 # submodule URL is pointed at minecraft-linux.
 MANIFEST_UPSTREAM="minecraft-linux/mcpelauncher-manifest"
-MANIFEST_FORKS=(libc-shim minecraft-imported-symbols mcpelauncher-core mcpelauncher-client)
+MANIFEST_FORKS=(libjnivm libc-shim minecraft-imported-symbols mcpelauncher-core mcpelauncher-client)
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT

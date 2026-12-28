@@ -11,3 +11,4 @@ angle_enable_null = false
 angle_build_tests = false
 use_custom_libcxx = false
 use_lld = false
+use_siso = true

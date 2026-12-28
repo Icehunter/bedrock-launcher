@@ -57,7 +57,7 @@ same capability checks but have not all had a visual check.
 ```sh
 git clone https://github.com/Icehunter/bedrock-launcher.git
 cd bedrock-launcher
-git submodule update --init --depth 1 deps/angle deps/MoltenVK
+git submodule update --init --depth 1 deps/angle deps/MoltenVK deps/Google-Play-API
 git submodule update --init --recursive deps/mcpelauncher-manifest deps/mcpelauncher-updates
 ```
 
@@ -70,11 +70,12 @@ The launcher parts live in `deps/`:
 |---|---|---|
 | `deps/mcpelauncher-manifest` | Icehunter/mcpelauncher-manifest | `bedrock-macos` |
 | `deps/mcpelauncher-updates` | Icehunter/mcpelauncher-updates | `bedrock-macos` |
+| `deps/Google-Play-API` | minecraft-linux/Google-Play-API | `master` |
 | `deps/angle` | Icehunter/angle | `fix/moltenvk-macos-gles31-support` |
 | `deps/MoltenVK` | Icehunter/MoltenVK | `fix/vulkan-integer-float-format-mismatch` |
 
-`deps/mcpelauncher-manifest` has its own submodules. Four of them come from Icehunter forks on
-the `bedrock-macos` branch: `libc-shim`, `minecraft-imported-symbols`, `mcpelauncher-core` and
+`deps/mcpelauncher-manifest` has its own submodules. Five of them come from Icehunter forks on
+the `bedrock-macos` branch: `libjnivm`, `libc-shim`, `minecraft-imported-symbols`, `mcpelauncher-core` and
 `mcpelauncher-client`. The rest come straight from upstream.
 
 ## Building
